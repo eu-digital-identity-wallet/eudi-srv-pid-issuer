@@ -19,7 +19,7 @@ waltid = "0.11.0"
 uri-kmp = "0.0.21"
 zxing = "3.5.4"
 tink = "1.24.0"
-kover = "0.9.8"
+kover = "0.9.11"
 cose-java = "1.1.0"
 kotlinx-datetime = "0.8.0-0.6.x-compat"
 
