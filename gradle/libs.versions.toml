@@ -2,7 +2,7 @@
 coroutines = "1.11.0"
 kotlin = "2.4.21"
 arrow = "2.3.0.1"
-springboot = "4.1.0"
+springboot = "4.2.0"
 spotless = "8.8.0"
 java = "25"
 kotlinxSerialization = "1.11.0"
