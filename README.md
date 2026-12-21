@@ -32,6 +32,33 @@ as an example and requires the use of a suitable OAuth 2.0 server.
 | mDL                            | mso_mdoc  |
 | Learning Credential            | SD-JWT VC |
 
+> [!IMPORTANT]
+>
+> pid-issuer is **not** a production-grade service and has **not been hardened** for production use.
+>
+> It is designed as a testing tool for Wallet Providers designing, implementing, and validating their Wallet Solutions, and some design decisions are made on purpose to prioritize developer convenience over security.
+>
+> Please do not deploy it as-is in a production-grade environment.
+>
+> ### Known hardening gaps
+>
+> The following issues should be reviewed and addressed before any production-grade deployment. **This list is not exhaustive** — a careful review of the service is required before going to production.
+>
+> | # | Issue | Severity | Hardening |
+> |---|---|---|---|
+> | 1 | Full PII (name, address, birthdate, email, PAN) logged at INFO level on every issuance | CRITICAL | Remove PII from log statements; log only non-sensitive identifiers; add log redaction; restrict log access & retention |
+> | 2 | Wallet-provider trust validation fails open — any key-attestation chain is accepted when `issuer.trust.service-url` is unset | CRITICAL | Configure the trust validator service; fail closed when not configured |
+> | 3 | Credential-offer endpoints (`/issuer/credentialsOffer/*`) are unauthenticated — anyone can mint offers/QRs for PID/mDL | CRITICAL | Authenticate the operator API/UI; restrict by network; add rate limiting |
+> | 4 | Deferred credentials stored in-memory — lost on restart, breaks load-balanced deployments | HIGH | Persist in PostgreSQL/Redis with TTL; bind transaction to client |
+> | 5 | DPoP replay protection held in per-instance memory | HIGH | Use a shared store (e.g. Redis) for DPoP `jti` |
+> | 6 | Keycloak master-realm admin credentials used per issuance via OAuth2 password grant | HIGH | Least-privilege service account; client-credentials grant; cache tokens |
+> | 7 | No rate limiting / abuse protection on any endpoint | HIGH | Rate limit at proxy and in-app; cap batch issuance |
+> | 8 | No timeouts on outbound HTTP clients (Keycloak, status list, trust service) | MEDIUM | Configure connect/read/write timeouts; retry budgets; circuit breakers |
+> | 9 | Request-detail logging enabled (headers, stack traces) | MEDIUM | Disable in production; hardened logging config per profile |
+> | 10 | API CORS is wide open — `CorsConfiguration.applyPermitDefaultValues()` allows all origins on wallet-facing endpoints (`ConfigureSecurity.kt`) | MEDIUM | Restrict `allowedOrigins` to known wallet app origins / AS host; keep `allowCredentials=false` |
+> | 11 | Revocation job runs on every instance — no distributed lock, duplicate revocations and status-list races in scaled deployments (`IssuerContext.kt`) | MEDIUM | Use a distributed lock (Redis/DB advisory lock) or a dedicated job runner |
+> | 12 | Deferred credential retrieval is not bound to the requesting client — any authenticated client that obtains a `transaction_id` can fetch the credential | MEDIUM | Store the originating `client_id` with the deferred state and reject mismatches |
+
 ### OpenId4VCI coverage
 
 | Feature                                                   | Coverage                                                                            |
