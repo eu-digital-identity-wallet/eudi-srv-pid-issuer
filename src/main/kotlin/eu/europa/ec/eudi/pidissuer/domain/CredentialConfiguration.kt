@@ -19,7 +19,10 @@ import arrow.core.NonEmptySet
 import arrow.core.nonEmptySetOf
 import com.nimbusds.jose.JWSAlgorithm
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 import kotlin.time.Duration
+
+typealias EmbeddedDisclosurePolicy = JsonObject
 
 /**
  * The unique identifier of an offered Credential.
@@ -137,4 +140,5 @@ sealed interface CredentialConfiguration {
     val category: AttestationCategory
     val reusePolicy: CredentialReusePolicy
     val validity: Duration
+    val embeddedDisclosurePolicy: EmbeddedDisclosurePolicy?
 }

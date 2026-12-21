@@ -54,6 +54,7 @@ import eu.europa.ec.eudi.pidissuer.port.out.status.GetStatusListTokenStatus
 import eu.europa.ec.eudi.pidissuer.port.out.trust.IsTrustedIssuer
 import eu.europa.ec.eudi.sdjwt.HashAlgorithm
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.json.Json
 import org.slf4j.LoggerFactory
 import org.springframework.core.env.Environment
 import org.springframework.core.env.getProperty
@@ -155,6 +156,26 @@ internal fun credentialReusePolicy(
         else -> {
             CredentialReusePolicy.None
         }
+    }
+}
+
+/**
+ * Reads the Embedded Disclosure Policy configured for the credential configuration
+ * with the given property [prefix], as a serialized JSON object.
+ *
+ * Returns `null` if no policy is configured, which means the credential configuration
+ * has no policy restrictions.
+ *
+ * Fails application startup if the configured value is not a valid JSON object.
+ */
+internal fun Environment.embeddedDisclosurePolicy(prefix: String): EmbeddedDisclosurePolicy? {
+    val key = "$prefix.embeddedDisclosurePolicy"
+    val value = getProperty(key) ?: return null
+    return try {
+        Json.parseToJsonElement(value) as? EmbeddedDisclosurePolicy
+            ?: error("Property '$key' must deserialize to a JSON object")
+    } catch (e: IllegalArgumentException) {
+        throw IllegalStateException("Property '$key' is not a valid JSON object", e)
     }
 }
 
@@ -406,6 +427,7 @@ internal object IssuerFactory {
                 PreferredKeyStorageStatusPeriod(validity),
             )
         val mdlIssuerReusePolicy = credentialReusePolicy(ctx.env, "issuer.mdl")
+        val mdlEmbeddedDisclosurePolicy = ctx.env.embeddedDisclosurePolicy("issuer.mdl")
         val generateNotificationId =
             ctx.generateNotificationId.takeIf {
                 ctx.env.getProperty<Boolean>("issuer.mdl.notifications.enabled") ?: true
@@ -417,6 +439,7 @@ internal object IssuerFactory {
             deviceBinding = deviceBinding,
             credentialReusePolicy = mdlIssuerReusePolicy,
             validity = validity,
+            embeddedDisclosurePolicy = mdlEmbeddedDisclosurePolicy,
             validateProof = ctx.validateProof,
             generateNotificationId = generateNotificationId,
             storeIssuedCredential = ctx.storeIssuedCredential,
@@ -436,6 +459,7 @@ internal object IssuerFactory {
                 JWSAlgorithm::parse,
             )
         val pidMsoMdocReusePolicy = credentialReusePolicy(ctx.env, "issuer.pid.mso_mdoc")
+        val pidMsoMdocEmbeddedDisclosurePolicy = ctx.env.embeddedDisclosurePolicy("issuer.pid.mso_mdoc")
 
         return IssueMsoMdocPid(
             clock = ctx.clock,
@@ -448,6 +472,7 @@ internal object IssuerFactory {
                 ),
             credentialReusePolicy = pidMsoMdocReusePolicy,
             validity = duration,
+            embeddedDisclosurePolicy = pidMsoMdocEmbeddedDisclosurePolicy,
             validateProof = ctx.validateProof,
             generateNotificationId =
                 ctx.generateNotificationId.takeIf {
@@ -467,6 +492,7 @@ internal object IssuerFactory {
         val expiresIn = ctx.env.duration("issuer.pid.sd_jwt_vc.duration") ?: 31.days
         val notUseBefore = ctx.env.duration("issuer.pid.sd_jwt_vc.notUseBefore")
         val pidSdJwtVcReusePolicy = credentialReusePolicy(ctx.env, "issuer.pid.sd_jwt_vc")
+        val pidSdJwtVcEmbeddedDisclosurePolicy = ctx.env.embeddedDisclosurePolicy("issuer.pid.sd_jwt_vc")
 
         val digestsHashAlgorithm =
             ctx.env.getProperty<HashAlgorithm>("issuer.pid.sd_jwt_vc.digests.hashAlgorithm") ?: HashAlgorithm.SHA_256
@@ -486,6 +512,7 @@ internal object IssuerFactory {
                 ),
             credentialReusePolicy = pidSdJwtVcReusePolicy,
             validity = expiresIn,
+            embeddedDisclosurePolicy = pidSdJwtVcEmbeddedDisclosurePolicy,
             validateProof = ctx.validateProof,
             generateNotificationId =
                 ctx.generateNotificationId.takeIf {
@@ -511,6 +538,8 @@ internal object IssuerFactory {
             )
         val learningCredentialReusePolicy =
             credentialReusePolicy(ctx.env, "issuer.learningCredential")
+        val learningCredentialEmbeddedDisclosurePolicy =
+            ctx.env.embeddedDisclosurePolicy("issuer.learningCredential")
         val validity = Duration.parse(ctx.env.getProperty("issuer.learningCredential.validity", "P31D"))
         val digestHashAlgorithm =
             ctx.env.getProperty<HashAlgorithm>(
@@ -537,6 +566,7 @@ internal object IssuerFactory {
                 ),
             credentialReusePolicy = learningCredentialReusePolicy,
             validity = validity,
+            embeddedDisclosurePolicy = learningCredentialEmbeddedDisclosurePolicy,
             validateProof = ctx.validateProof,
             generateNotificationId = ctx.generateNotificationId.takeIf { notificationsEnabled },
             storeIssuedCredential = ctx.storeIssuedCredential,

@@ -124,12 +124,14 @@ class IssueLearningCredential(
             deviceBinding: DeviceBinding.Required,
             credentialReusePolicy: CredentialReusePolicy = CredentialReusePolicy.None,
             validity: Duration,
+            embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
             validateProof: ValidateProof,
             generateNotificationId: GenerateNotificationId?,
             storeIssuedCredential: StoreIssuedCredential,
             buildX5u: (SdJwtVcType) -> Url,
         ): IssueLearningCredential {
-            val credentialConfiguration = cfg(deviceBinding, credentialReusePolicy, validity, issuerSigningKey)
+            val credentialConfiguration =
+                cfg(deviceBinding, credentialReusePolicy, validity, issuerSigningKey, embeddedDisclosurePolicy)
 
             return IssueLearningCredential(
                 credentialConfiguration,
@@ -166,6 +168,7 @@ private fun cfg(
     credentialReusePolicy: CredentialReusePolicy,
     validity: Duration,
     issuerSigningKey: IssuerSigningKey,
+    embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
 ): SdJwtVcCredentialConfiguration =
     SdJwtVcCredentialConfiguration(
         CredentialConfigurationId("urn:eu.europa.ec.eudi:learning:credential:1:dc+sd-jwt-compact"),
@@ -184,6 +187,7 @@ private fun cfg(
         type = SdJwtVcType("urn:eu.europa.ec.eudi:learning:credential:1"),
         credentialSigningAlgorithmsSupported = nonEmptySetOf(issuerSigningKey.signingAlgorithm),
         publicKey = issuerSigningKey.key.toPublicJWK(),
+        embeddedDisclosurePolicy = embeddedDisclosurePolicy,
     )
 
 fun SdJwtObjectBuilder.learningCredential(learningCredential: LearningCredential) {

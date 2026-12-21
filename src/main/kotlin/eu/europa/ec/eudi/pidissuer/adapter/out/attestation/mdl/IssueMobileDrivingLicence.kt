@@ -44,6 +44,7 @@ fun IssueMobileDrivingLicence(
     credentialReusePolicy: CredentialReusePolicy = CredentialReusePolicy.None,
     deviceBinding: DeviceBinding.Required,
     validity: Duration,
+    embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
     clock: Clock,
     validateProof: ValidateProof,
     generateNotificationId: GenerateNotificationId?,
@@ -53,7 +54,7 @@ fun IssueMobileDrivingLicence(
     issuerSigningKey: IssuerSigningKey,
 ): IssueMdoc<MobileDrivingLicence> {
     val configuration =
-        mdlV1Cfg(issuerSigningKey.coseAlgorithm, deviceBinding, credentialReusePolicy, validity)
+        mdlV1Cfg(issuerSigningKey.coseAlgorithm, deviceBinding, credentialReusePolicy, validity, embeddedDisclosurePolicy)
     return IssueMdoc(
         configuration,
         clock,
@@ -73,6 +74,7 @@ internal fun mdlV1Cfg(
     deviceBinding: DeviceBinding.Required,
     credentialReusePolicy: CredentialReusePolicy = CredentialReusePolicy.None,
     validity: Duration,
+    embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
 ): MsoMdocCredentialConfiguration {
     val scope = Scope(mdlDocType(1u))
     return MsoMdocCredentialConfiguration(
@@ -86,6 +88,7 @@ internal fun mdlV1Cfg(
         category = AttestationCategory.Eaa,
         reusePolicy = credentialReusePolicy,
         validity = validity,
+        embeddedDisclosurePolicy = embeddedDisclosurePolicy,
     )
 }
 

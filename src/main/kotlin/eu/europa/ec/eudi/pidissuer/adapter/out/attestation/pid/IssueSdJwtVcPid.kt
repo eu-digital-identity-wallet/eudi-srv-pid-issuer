@@ -147,6 +147,7 @@ class IssueSdJwtVcPid private constructor(
             deviceBinding: DeviceBinding.Required,
             credentialReusePolicy: CredentialReusePolicy = CredentialReusePolicy.None,
             validity: Duration,
+            embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
             validateProof: ValidateProof,
             generateNotificationId: GenerateNotificationId?,
             storeIssuedCredential: StoreIssuedCredential,
@@ -162,6 +163,7 @@ class IssueSdJwtVcPid private constructor(
                     deviceBinding,
                     credentialReusePolicy,
                     validity,
+                    embeddedDisclosurePolicy,
                 )
             return IssueSdJwtVcPid(
                 configuration,
@@ -192,6 +194,7 @@ private fun pidSdJwtVcV1Cfg(
     deviceBinding: DeviceBinding.Required,
     credentialReusePolicy: CredentialReusePolicy = CredentialReusePolicy.None,
     validity: Duration,
+    embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
 ): SdJwtVcCredentialConfiguration =
     SdJwtVcCredentialConfiguration(
         id = CredentialConfigurationId(PidSdJwtVcScope.value),
@@ -205,6 +208,7 @@ private fun pidSdJwtVcV1Cfg(
         category = AttestationCategory.Pid,
         reusePolicy = credentialReusePolicy,
         validity = validity,
+        embeddedDisclosurePolicy = embeddedDisclosurePolicy,
     )
 
 fun SdJwtObjectBuilder.pid(attributes: PidAttributes) {
