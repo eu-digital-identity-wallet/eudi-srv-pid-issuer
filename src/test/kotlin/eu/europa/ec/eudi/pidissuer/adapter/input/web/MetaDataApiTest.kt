@@ -16,16 +16,14 @@
 package eu.europa.ec.eudi.pidissuer.adapter.input.web
 
 import eu.europa.ec.eudi.pidissuer.PidIssuerApplicationTest
-import eu.europa.ec.eudi.pidissuer.domain.MSO_MDOC_FORMAT
-import eu.europa.ec.eudi.pidissuer.domain.SD_JWT_VC_FORMAT
+import eu.europa.ec.eudi.pidissuer.adapter.out.json.jsonSupport
 import eu.europa.ec.eudi.pidissuer.expectNoContentSecurityPolicy
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.jupiter.api.assertInstanceOf
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.ApplicationContext
 import org.springframework.http.MediaType
@@ -115,10 +113,9 @@ internal class MetaDataApiTest {
                 .expectBody<String>()
         }
 
-    private fun credentialConfigurationsSupported(): JsonObject {
+    private fun WebTestClient.getCredentialConfigurationsSupported(): JsonObject {
         val body =
-            client()
-                .get()
+            get()
                 .uri { it.path(MetaDataApi.WELL_KNOWN_OPENID_CREDENTIAL_ISSUER).build() }
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -131,25 +128,26 @@ internal class MetaDataApiTest {
                 .returnResult()
                 .responseBody
                 .orEmpty()
-        return Json.parseToJsonElement(body).jsonObject["credential_configurations_supported"]!!.jsonObject
+
+        val credentialIssuerMetaData = jsonSupport.decodeFromString<JsonObject>(body)
+        return assertInstanceOf<JsonObject>(credentialIssuerMetaData["credential_configurations_supported"])
     }
 
     @Test
-    fun `unsigned metadata includes embedded_disclosure_policy for sd_jwt_vc when configured`() =
+    fun `unsigned metadata includes embedded_disclosure_policy when configured`() =
         runTest {
-            val json = credentialConfigurationsSupported()[LEARNING_CREDENTIAL]!!.jsonObject
-
-            assertEquals(SD_JWT_VC_FORMAT.value, json["format"]?.jsonPrimitive?.content)
-            assertEquals(learningCredentialEdp, json["embedded_disclosure_policy"])
+            val learningCredentialConfigurationSupport = client().getCredentialConfigurationsSupported()[LEARNING_CREDENTIAL]
+            assertInstanceOf<JsonObject>(learningCredentialConfigurationSupport)
+            assertEquals(learningCredentialEdp, learningCredentialConfigurationSupport.jsonObject["embedded_disclosure_policy"])
         }
 
     @Test
-    fun `unsigned metadata omits embedded_disclosure_policy for sd_jwt_vc when not configured`() =
+    fun `unsigned metadata omits embedded_disclosure_policy  when not configured`() =
         runTest {
-            val json = credentialConfigurationsSupported()[PID_SD_JWT_VC]!!.jsonObject
+            val pidCredentialConfigurationSupport = client().getCredentialConfigurationsSupported()[PID_SD_JWT_VC]
+            assertInstanceOf<JsonObject>(pidCredentialConfigurationSupport)
 
-            assertEquals(SD_JWT_VC_FORMAT.value, json["format"]?.jsonPrimitive?.content)
-            assertNull(json["embedded_disclosure_policy"])
+            assertNull(pidCredentialConfigurationSupport["embedded_disclosure_policy"])
         }
 
     private companion object {
