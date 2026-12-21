@@ -16,6 +16,7 @@
 package eu.europa.ec.eudi.pidissuer
 
 import arrow.core.*
+import arrow.core.raise.result
 import com.eygraber.uri.Url
 import com.nimbusds.jose.CompressionAlgorithm
 import com.nimbusds.jose.EncryptionMethod
@@ -35,6 +36,7 @@ import eu.europa.ec.eudi.pidissuer.adapter.out.format.sdjwtvc.SdJwtVcSerializati
 import eu.europa.ec.eudi.pidissuer.adapter.out.jose.AccessCertificate
 import eu.europa.ec.eudi.pidissuer.adapter.out.jose.supportedEncryptionMethods
 import eu.europa.ec.eudi.pidissuer.adapter.out.jose.supportedJWEAlgorithms
+import eu.europa.ec.eudi.pidissuer.adapter.out.json.jsonSupport
 import eu.europa.ec.eudi.pidissuer.adapter.out.nonce.NonceEncryptionKey
 import eu.europa.ec.eudi.pidissuer.adapter.out.proof.ValidateAttestationProof
 import eu.europa.ec.eudi.pidissuer.adapter.out.proof.ValidateJwtProofWithKeyAttestation
@@ -171,11 +173,10 @@ internal fun credentialReusePolicy(
 internal fun Environment.embeddedDisclosurePolicy(prefix: String): EmbeddedDisclosurePolicy? {
     val key = "$prefix.embeddedDisclosurePolicy"
     val value = getProperty(key) ?: return null
-    return try {
-        Json.parseToJsonElement(value) as? EmbeddedDisclosurePolicy
-            ?: error("Property '$key' must deserialize to a JSON object")
-    } catch (e: IllegalArgumentException) {
-        throw IllegalStateException("Property '$key' is not a valid JSON object", e)
+    return result {
+        jsonSupport.parseToJsonElement(value) as EmbeddedDisclosurePolicy
+    }.getOrElse {
+        throw IllegalStateException("Property '$key' is not a valid JSON object")
     }
 }
 
