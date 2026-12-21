@@ -44,7 +44,7 @@ as an example and requires the use of a suitable OAuth 2.0 server.
 >
 > The following issues should be reviewed and addressed before any production-grade deployment. **This list is not exhaustive** — a careful review of the service is required before going to production.
 >
-> | # | Pain point | Severity | Hardening |
+> | # | Issue | Severity | Hardening |
 > |---|---|---|---|
 > | 1 | Full PII (name, address, birthdate, email, PAN) logged at INFO level on every issuance | CRITICAL | Remove PII from log statements; log only non-sensitive identifiers; add log redaction; restrict log access & retention |
 > | 2 | Wallet-provider trust validation fails open — any key-attestation chain is accepted when `issuer.trust.service-url` is unset | CRITICAL | Configure the trust validator service; fail closed when not configured |
