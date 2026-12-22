@@ -1545,6 +1545,22 @@ internal class SdJwtVcPidZeroNotUseBeforeTest : BaseSdJwtVcPidNotBeforeTest() {
         }
 }
 
+@TestPropertySource(
+    properties = [
+        "issuer.credentialRequestEncryption.required=false",
+        "issuer.credentialResponseEncryption.required=false",
+        "issuer.pid.sd_jwt_vc.notUseBefore=",
+    ],
+)
+internal class SdJwtVcPidNullNotUseBeforeTest : BaseSdJwtVcPidNotBeforeTest() {
+    @Test
+    fun `nbf is equal to iat when the configured period is not set`() =
+        runTest {
+            val claims = issueSdJwtVcPid()
+            assertEquals(claims.issueTime, assertNotNull(claims.notBeforeTime))
+        }
+}
+
 private fun dPoPTokenAuthentication(
     subject: String = "user",
     clock: Clock,
