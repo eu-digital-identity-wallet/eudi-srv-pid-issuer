@@ -291,7 +291,7 @@ Description: Configures the validity of issued PIDs in *SD JWT VC* format. Uses 
 Default value: `P31D`
 
 Variable: `ISSUER_PID_SD_JWT_VC_NOTUSEBEFORE`  
-Description: Period after which a PID issued in *SD JWT VC* becomes valid. Used to calculate the value of the `nbf` claim.  
+Description: Period after which a PID issued in *SD JWT VC* becomes valid. Used to calculate the value of the `nbf` claim. The `nbf` claim is always present; when this period is not positive (e.g. `PT0S`), `nbf` is equal to `iat`.  
 Default value: `PT20S`
 
 Variable: `ISSUER_PID_SD_JWT_VC_NOTIFICATIONS_ENABLED`  

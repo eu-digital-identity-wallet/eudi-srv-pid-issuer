@@ -20,7 +20,7 @@
       "path": [
         "nbf"
       ],
-      "mandatory": false,
+      "mandatory": true,
       "sd": "never"
     },
     {
