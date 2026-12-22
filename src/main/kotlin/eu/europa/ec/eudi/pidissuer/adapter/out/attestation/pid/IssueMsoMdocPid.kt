@@ -64,6 +64,7 @@ internal fun pidMsoMdocV1(
     deviceBinding: DeviceBinding.Required,
     credentialReusePolicy: CredentialReusePolicy = CredentialReusePolicy.None,
     validity: Duration,
+    embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
 ): MsoMdocCredentialConfiguration =
     MsoMdocCredentialConfiguration(
         id = PidMsoMdocV1CredentialConfigurationId,
@@ -81,6 +82,7 @@ internal fun pidMsoMdocV1(
         category = AttestationCategory.Pid,
         reusePolicy = credentialReusePolicy,
         validity = validity,
+        embeddedDisclosurePolicy = embeddedDisclosurePolicy,
     )
 
 @Suppress("FunctionName")
@@ -88,6 +90,7 @@ fun IssueMsoMdocPid(
     credentialReusePolicy: CredentialReusePolicy = CredentialReusePolicy.None,
     deviceBinding: DeviceBinding.Required,
     validity: Duration,
+    embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
     clock: Clock,
     validateProof: ValidateProof,
     generateNotificationId: GenerateNotificationId?,
@@ -97,7 +100,13 @@ fun IssueMsoMdocPid(
     issuerSigningKey: IssuerSigningKey,
 ): IssueMdoc<PidAttributes> {
     val configuration =
-        pidMsoMdocV1(issuerSigningKey.coseAlgorithm, deviceBinding, credentialReusePolicy, validity)
+        pidMsoMdocV1(
+            issuerSigningKey.coseAlgorithm,
+            deviceBinding,
+            credentialReusePolicy,
+            validity,
+            embeddedDisclosurePolicy,
+        )
     return IssueMdoc(
         configuration,
         clock,

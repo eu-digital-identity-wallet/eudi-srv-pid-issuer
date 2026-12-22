@@ -55,6 +55,7 @@ data class MsoMdocCredentialConfiguration(
     override val category: AttestationCategory,
     override val reusePolicy: CredentialReusePolicy = CredentialReusePolicy.None,
     override val validity: Duration,
+    override val embeddedDisclosurePolicy: EmbeddedDisclosurePolicy? = null,
     val docType: MsoDocType,
     val credentialSigningAlgorithmsSupported: NonEmptySet<CoseAlgorithm>?,
     val claims: List<ClaimDefinition> = emptyList(),

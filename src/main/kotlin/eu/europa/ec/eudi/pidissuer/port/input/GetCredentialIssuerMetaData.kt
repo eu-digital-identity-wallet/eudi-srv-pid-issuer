@@ -259,6 +259,7 @@ private fun credentialMetaDataJson(d: CredentialConfiguration): JsonObject =
             is MsoMdocCredentialConfiguration -> d.toTransferObject()(this)
             is SdJwtVcCredentialConfiguration -> d.toTransferObject()(this)
         }
+        d.embeddedDisclosurePolicy?.let { put("embedded_disclosure_policy", it) }
     }
 
 private fun CryptographicBindingMethod.methodName(): String =

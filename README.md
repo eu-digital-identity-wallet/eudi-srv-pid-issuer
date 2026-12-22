@@ -270,6 +270,10 @@ Variable: `ISSUER_PID_MSO_MDOC_REUSEPOLICY_OPTIONS_XX_REISSUETRIGGERLIFETIMELEFT
 Description: The remaining lifetime of the credential (in seconds) that triggers a reissue.  
 Default value: N/A  
 
+Variable: `ISSUER_PID_MSO_MDOC_EMBEDDEDDISCLOSUREPOLICY`  
+Description: Serialized JSON object to advertise as `embedded_disclosure_policy` in the Credential Issuer Metadata for PIDs issued in *MSO MDOC*. If omitted, no `embedded_disclosure_policy` is advertised for this credential configuration. The value must be a valid JSON object, otherwise application startup fails.  
+Default value: N/A  
+
 Variable: `ISSUER_PID_SD_JWT_VC_ENABLED`  
 Description: Whether to enable support for PID issuance in *SD JWT VC* format.  
 Default value: `true`
@@ -330,6 +334,10 @@ Default value: N/A
 
 Variable: `ISSUER_PID_SD_JWT_VC_REUSEPOLICY_OPTIONS_XX_REISSUETRIGGERLIFETIMELEFT`  
 Description: The remaining lifetime of the credential (in seconds) that triggers a reissue.  
+Default value: N/A  
+
+Variable: `ISSUER_PID_SD_JWT_VC_EMBEDDEDDISCLOSUREPOLICY`  
+Description: Serialized JSON object to advertise as `embedded_disclosure_policy` in the Credential Issuer Metadata for PIDs issued in *SD JWT VC*. If omitted, no `embedded_disclosure_policy` is advertised for this credential configuration. The value must be a valid JSON object, otherwise application startup fails.  
 Default value: N/A  
 
 Variable: `ISSUER_PID_ISSUINGCOUNTRY`  
@@ -393,6 +401,10 @@ Variable: `ISSUER_MDL_REUSEPOLICY_OPTIONS_XX_REISSUETRIGGERLIFETIMELEFT`
 Description: The remaining lifetime of the credential (in seconds) that triggers a reissue.  
 Default value: N/A  
 
+Variable: `ISSUER_MDL_EMBEDDEDDISCLOSUREPOLICY`  
+Description: Serialized JSON object to advertise as `embedded_disclosure_policy` in the Credential Issuer Metadata for mDLs. If omitted, no `embedded_disclosure_policy` is advertised for this credential configuration. The value must be a valid JSON object, otherwise application startup fails.  
+Default value: N/A  
+
 Variable: `ISSUER_LEARNINGCREDENTIAL_ENABLED`      
 Description: Whether to enable support for issuing Learning Credentials.      
 Default value: `true`  
@@ -449,6 +461,10 @@ Default value: N/A
 
 Variable: `ISSUER_LEARNINGCREDENTIAL_REUSEPOLICY_OPTIONS_XX_REISSUETRIGGERLIFETIMELEFT`  
 Description: The remaining lifetime of the credential (in seconds) that triggers a reissue.  
+Default value: N/A  
+
+Variable: `ISSUER_LEARNINGCREDENTIAL_EMBEDDEDDISCLOSUREPOLICY`  
+Description: Serialized JSON object to advertise as `embedded_disclosure_policy` in the Credential Issuer Metadata for Learning Credentials. If omitted, no `embedded_disclosure_policy` is advertised for this credential configuration. The value must be a valid JSON object, otherwise application startup fails.  
 Default value: N/A  
 
 Variable: `ISSUER_CREDENTIALOFFER_DEFAULTURI`    
