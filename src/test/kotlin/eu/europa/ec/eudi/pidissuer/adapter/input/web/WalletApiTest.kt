@@ -48,6 +48,7 @@ import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.ApplicationContext
@@ -1479,6 +1480,84 @@ internal class WalletApiDeferredIssuanceResponseEncryptionRequiredTest : BaseWal
 
             val defTransactionId = assertNotNull(defClaims.getStringClaim("transaction_id"))
             assertEquals(transactionId, defTransactionId)
+        }
+}
+
+internal abstract class BaseSdJwtVcPidNotBeforeTest : BaseWalletApiTest() {
+    protected suspend fun issueSdJwtVcPid(): JWTClaimsSet {
+        val authentication = dPoPTokenAuthentication(clock = clock)
+        val proofs = jwtProofWithKeyAttestation(0).toJwtProofs()
+
+        val response =
+            client()
+                .mutateWith(mockAuthentication(authentication))
+                .post()
+                .uri { it.path(WalletApi.CREDENTIAL_ENDPOINT).build() }
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(
+                    requestByCredentialConfigurationId(
+                        credentialConfigurationId = PidSdJwtVcScope.value,
+                        proofs = proofs,
+                    ),
+                ).accept(MediaType.APPLICATION_JSON)
+                .exchange()
+                .expectStatus()
+                .isOk()
+                .expectBody<IssueCredentialResponse.PlainTO>()
+                .returnResult()
+                .let { assertNotNull(it.responseBody) }
+
+        val credential = assertNotNull(response.credentials).single().value["credential"]
+        val sdJwt = assertIs<JsonPrimitive>(credential).content
+        return SignedJWT.parse(sdJwt.substringBefore('~')).jwtClaimsSet
+    }
+}
+
+@TestPropertySource(
+    properties = [
+        "issuer.credentialRequestEncryption.required=false",
+        "issuer.credentialResponseEncryption.required=false",
+        "issuer.pid.sd_jwt_vc.notUseBefore=PT20S",
+    ],
+)
+internal class SdJwtVcPidPositiveNotUseBeforeTest : BaseSdJwtVcPidNotBeforeTest() {
+    @Test
+    fun `nbf is iat plus the configured period`() =
+        runTest {
+            val claims = issueSdJwtVcPid()
+            assertEquals(claims.issueTime.time + 20_000L, assertNotNull(claims.notBeforeTime).time)
+        }
+}
+
+@TestPropertySource(
+    properties = [
+        "issuer.credentialRequestEncryption.required=false",
+        "issuer.credentialResponseEncryption.required=false",
+        "issuer.pid.sd_jwt_vc.notUseBefore=PT0S",
+    ],
+)
+internal class SdJwtVcPidZeroNotUseBeforeTest : BaseSdJwtVcPidNotBeforeTest() {
+    @Test
+    fun `nbf is equal to iat when the configured period is zero`() =
+        runTest {
+            val claims = issueSdJwtVcPid()
+            assertEquals(claims.issueTime, assertNotNull(claims.notBeforeTime))
+        }
+}
+
+@TestPropertySource(
+    properties = [
+        "issuer.credentialRequestEncryption.required=false",
+        "issuer.credentialResponseEncryption.required=false",
+        "issuer.pid.sd_jwt_vc.notUseBefore=",
+    ],
+)
+internal class SdJwtVcPidNullNotUseBeforeTest : BaseSdJwtVcPidNotBeforeTest() {
+    @Test
+    fun `nbf is equal to iat when the configured period is not set`() =
+        runTest {
+            val claims = issueSdJwtVcPid()
+            assertEquals(claims.issueTime, assertNotNull(claims.notBeforeTime))
         }
 }
 

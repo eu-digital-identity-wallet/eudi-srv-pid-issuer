@@ -73,10 +73,7 @@ class IssueSdJwtVcPid private constructor(
     private val allocateStatus: AllocateStatus,
     private val calculateNotUseBefore: TimeDependant<Instant>?,
 ) : AttestationIssuer {
-    private fun nbf(issuedAt: Instant): Instant? =
-        calculateNotUseBefore
-            ?.invoke(issuedAt)
-            ?.also { nbf -> check(nbf > issuedAt) { "nbf should be after iat" } }
+    private fun nbf(issuedAt: Instant): Instant = calculateNotUseBefore?.invoke(issuedAt) ?: issuedAt
 
     context(_: Raise<IssueCredentialError>, authorizationContext: AuthorizationContext)
     override suspend fun invoke(request: AuthorizedCredentialRequest): CredentialResponse {

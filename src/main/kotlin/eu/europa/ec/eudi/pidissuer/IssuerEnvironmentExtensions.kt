@@ -318,7 +318,11 @@ internal fun <T> Environment.readNullableNonEmptySet(
         ?.mapNotNull(f)
         ?.toNonEmptySetOrNull()
 
-internal fun Environment.duration(key: String): Duration? = getProperty(key)?.let { Duration.parse(it) }?.takeIf { it.isPositive() }
+internal fun Environment.duration(key: String): Duration? =
+    getProperty(key)
+        ?.takeIf { it.isNotBlank() }
+        ?.let { Duration.parse(it) }
+        ?.takeIf { it.isPositive() }
 
 internal fun HttpsUrl.appendPath(path: String): HttpsUrl =
     HttpsUrl.unsafe(
